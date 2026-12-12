@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه مدیریت و آموزش کمیته داوری طناب‌زنی | IJRU 5.0.0</title>
+
+  <!-- Vazirmatn Persian Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0f2942',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+    /* Print Styles for Official Minutes & Panel Lists */
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 20px !important;
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col border-l border-slate-800 transform translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white">
+          <i data-lucide="award" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm text-white leading-tight">کمیته داوری طناب‌زنی</h1>
+          <span class="text-[11px] text-sky-400 font-medium">استاندارد IJRU نسخه ۵.۰.۰</span>
+        </div>
+      </div>
+      <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+      <button onclick="switchSection('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>داشبورد کمیته</span>
+      </button>
+      <button onclick="switchSection('meetings')" data-nav="meetings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        <span>جلسات و صورتجلسات</span>
+      </button>
+      <button onclick="switchSection('training')" data-nav="training" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        <span>آموزش و شبیه‌سازها</span>
+      </button>
+      <button onclick="switchSection('reference')" data-nav="reference" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        <span>مرجع قوانین IJRU 5.0.0</span>
+      </button>
+      <button onclick="switchSection('judges')" data-nav="judges" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>بانک داوران و پنل‌بندی</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <button onclick="resetDemoData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span>بازنشانی داده‌های نمونه</span>
+      </button>
+      <div class="text-[11px] text-center text-slate-500">
+        نسخه سامانه ۱.۰ — ذخیره خودکار فعال
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">داشبورد کمیته داوری</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">نمای کلی وضعیت داوران، جلسات و آموزش‌های کمیته</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="switchSection('training', 'clicker')" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-xs font-bold transition-colors">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>کلیکر سریع</span>
+        </button>
+        <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="تغییر حالت شب/روز">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ==================== SECTION 1: DASHBOARD ==================== -->
+      <section id="section-dashboard" class="app-section space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">داوران فعال کمیته</p>
+              <p id="kpi-judges" class="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
+              <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">دارای گواهینامه معتبر</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">جلسات ثبت‌شده</p>
+              <p id="kpi-meetings" class="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
+              <span id="kpi-resolutions-pending" class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">0 مصوبه در جریان</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="calendar-days" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">میانگین نمره آزمون‌ها</p>
+              <p id="kpi-quiz-avg" class="text-2xl font-black text-slate-900 dark:text-white mt-1">0%</p>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">بازآموزی قوانین ۵.۰.۰</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="award" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">تمرین‌های کلیکر ثبت‌شده</p>
+              <p id="kpi-clicker-count" class="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
+              <span class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">آمادگی داوری سرعتی</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="zap" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Shortcuts -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="switchSection('training', 'clicker')" class="group text-right bg-gradient-to-l from-sky-600 to-blue-700 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">شروع تمرین کلیکر سرعتی</h3>
+              <p class="text-xs text-sky-100 mt-1">بوق استاندارد IJRU 578.3Hz و ثبت سرعت</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="play" class="w-5 h-5"></i>
+            </div>
+          </button>
+
+          <button onclick="switchSection('training', 'calculator')" class="group text-right bg-gradient-to-l from-slate-800 to-slate-900 dark:from-slate-800 dark:to-slate-900 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex items-center justify-between border border-slate-700">
+            <div>
+              <h3 class="font-bold text-base">ماشین‌حساب امتیازدهی ۵.۰.۰</h3>
+              <p class="text-xs text-slate-300 mt-1">محاسبه دقیق سرعتی، تک‌طناب، دابل داچ و DDC</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="calculator" class="w-5 h-5"></i>
+            </div>
+          </button>
+
+          <button onclick="switchSection('meetings'); openMeetingModal()" class="group text-right bg-gradient-to-l from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">ثبت جلسه جدید کمیته</h3>
+              <p class="text-xs text-emerald-100 mt-1">تنظیم دستور جلسه، حضور و غیاب و صورتجلسه</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- Chart + Upcoming Meetings & Resolutions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Specialty Distribution Chart -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-sky-500"></i>
+                توزیع داوران بر اساس تخصص
+              </h3>
+            </div>
+            <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
+              <canvas id="judgesChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Upcoming Meetings & Latest Resolutions -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="calendar" class="w-4 h-4 text-indigo-500"></i>
+                  جلسات اخیر و پیش‌رو
+                </h3>
+                <button onclick="switchSection('meetings')" class="text-xs text-sky-600 dark:text-sky-400 font-semibold hover:underline">مشاهده همه</button>
+              </div>
+              <div id="dashboard-meetings-list" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-emerald-500"></i>
+                  آخرین مصوبات کمیته داوری
+                </h3>
+              </div>
+              <div id="dashboard-resolutions-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: MEETINGS & MINUTES ==================== -->
+      <section id="section-meetings" class="app-section hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <select id="meeting-filter-type" onchange="renderMeetings()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="all">همه انواع جلسات</option>
+              <option value="آموزشی">آموزشی</option>
+              <option value="کمیته فنی">کمیته فنی</option>
+              <option value="هماهنگی مسابقات">هماهنگی مسابقات</option>
+              <option value="کمیته استیناف">کمیته استیناف</option>
+            </select>
+          </div>
+          <button onclick="openMeetingModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>ثبت جلسه جدید</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Meetings List -->
+          <div class="lg:col-span-5 space-y-3" id="meetings-list-container"></div>
+
+          <!-- Meeting Detail & Minutes Panel -->
+          <div class="lg:col-span-7">
+            <div id="meeting-detail-container" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-center py-12 text-slate-400">
+                <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-3 opacity-40"></i>
+                <p class="text-sm">یک جلسه را از فهرست انتخاب کنید تا جزئیات، حضور و غیاب و مصوبات آن نمایش داده شود.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: TRAINING & SIMULATORS ==================== -->
+      <section id="section-training" class="app-section hidden space-y-6">
+        <!-- Sub-tabs -->
+        <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <button onclick="switchTrainingTab('clicker')" data-training-tab="clicker" class="training-tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            <span>شبیه‌ساز کلیکر سرعتی</span>
+          </button>
+          <button onclick="switchTrainingTab('calculator')" data-training-tab="calculator" class="training-tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span>ماشین‌حساب رسمی IJRU 5.0.0</span>
+          </button>
+          <button onclick="switchTrainingTab('quiz')" data-training-tab="quiz" class="training-tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>آزمون بازآموزی قوانین</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: SPEED CLICKER -->
+        <div id="training-tab-clicker" class="training-tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900 dark:text-white">شبیه‌ساز کلیکر استاندارد IJRU</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">تولید بوق استاندارد ۵۷۸.۳ هرتز (شروع/پایان) و ۴۹۳.۹ هرتز (تعویض)</p>
+              </div>
+              <select id="clicker-event" onchange="resetClicker()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                <option value="SRSS">SRSS — سرعت اسپرینت (۳۰ ثانیه)</option>
+                <option value="SRSE">SRSE — سرعت استقامت (۱۸۰ ثانیه)</option>
+                <option value="DDSS">DDSS — سرعت دابل داچ (۶۰ ثانیه)</option>
+                <option value="SRSR">SRSR — امدادی تک‌طناب (۴×۳۰ ثانیه)</option>
+                <option value="DDCS">DDC Speed — سرعت DDC (۳۰ ثانیه)</option>
+              </select>
+            </div>
+
+            <!-- Timer & Callout Display -->
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3.5 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">زمان باقی‌مانده</div>
+                <div id="clicker-time" class="text-2xl font-black text-sky-600 dark:text-sky-400 mt-1" dir="ltr">00:30.0</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3.5 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">سرعت لحظه‌ای</div>
+                <div id="clicker-rate" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1" dir="ltr">0.0 /s</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3.5 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">اعلام وضعیت</div>
+                <div id="clicker-callout" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 mt-2">آماده شروع</div>
+              </div>
+            </div>
+
+            <!-- Big Click Area -->
+            <button id="clicker-btn" onclick="registerClick()" class="w-full py-10 rounded-3xl bg-gradient-to-br from-sky-500 to-blue-700 hover:from-sky-400 hover:to-blue-600 active:scale-[0.98] text-white shadow-xl shadow-sky-500/20 transition-all flex flex-col items-center justify-center select-none">
+              <span class="text-xs font-medium text-sky-100 mb-1">کلیک کنید یا کلید Space را بزنید</span>
+              <span id="clicker-count" class="text-7xl font-black tracking-tight" dir="ltr">0</span>
+              <span class="text-xs text-sky-200 mt-2">شمارش پای راست (یا هر دابل‌آندر)</span>
+            </button>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="clicker-start-btn" onclick="startClicker()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>شروع با سیگنال</span>
+                </button>
+                <button onclick="resetClicker()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-bold transition-colors">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>ریست</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="adjustClick(-1)" class="px-3.5 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-200 transition-colors" title="کسر یک پرش بابت میس انتهای رویداد">
+                  اصلاح (۱-)
+                </button>
+                <button onclick="addClickerFault()" class="px-3.5 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-200 transition-colors">
+                  خطای شروع/تعویض (<span id="clicker-faults">0</span>)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clicker History -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-sky-500"></i>
+                تاریخچه تمرین‌های کلیکر
+              </h3>
+              <button onclick="clearClickerHistory()" class="text-xs text-rose-500 hover:underline">پاک کردن</button>
+            </div>
+            <div id="clicker-history-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-[420px]"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: OFFICIAL CALCULATOR -->
+        <div id="training-tab-calculator" class="training-tab-content hidden space-y-6">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchCalcMode('speed')" data-calc-mode="speed" class="calc-mode-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">سرعتی و چندگانه</button>
+            <button onclick="switchCalcMode('sr')" data-calc-mode="sr" class="calc-mode-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">نمایشی تک‌طناب (SR)</button>
+            <button onclick="switchCalcMode('dd_ddc')" data-calc-mode="dd_ddc" class="calc-mode-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">دابل داچ و DDC</button>
+          </div>
+
+          <!-- Calc Mode 1: Speed & Multiples -->
+          <div id="calc-mode-speed" class="calc-mode-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-base">ماشین‌حساب امتیاز سرعتی و چندگانه (IJRU 5.0.0)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">نوع رویداد</label>
+                  <select id="calc-speed-type" onchange="calculateSpeedScore()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    <option value="standard">استاندارد IJRU (کسر خطا: ۱۰ کلیک)</option>
+                    <option value="ddc">سرعت DDC (کسر خطا: ۵ کلیک)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">تعداد خطای شروع / تعویض / مانع</label>
+                  <input type="number" id="calc-speed-faults" value="0" min="0" oninput="calculateSpeedScore()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-bold">امتیاز داوران (حداقل ۲ داور)</label>
+                  <div class="flex gap-1.5">
+                    <button onclick="addSpeedJudgeInput()" class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold">+ افزودن داور</button>
+                    <button onclick="removeSpeedJudgeInput()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">- حذف</button>
+                  </div>
+                </div>
+                <div id="speed-judges-inputs" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+              <div>
+                <h4 class="font-bold text-sm text-slate-500 dark:text-slate-400 mb-3">نتیجه رسمی محاسبه</h4>
+                <div id="calc-speed-validity" class="p-3 rounded-xl text-xs font-bold mb-4"></div>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500">میانگین قانونی (a):</span>
+                    <span id="calc-speed-avg" class="font-bold" dir="ltr">0.00</span>
+                  </div>
+                  <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-500">مجموع کسورات (m):</span>
+                    <span id="calc-speed-ded" class="font-bold text-rose-500" dir="ltr">-0</span>
+                  </div>
+                  <div class="flex justify-between py-3 text-lg">
+                    <span class="font-extrabold">امتیاز نهایی (R):</span>
+                    <span id="calc-speed-final" class="font-black text-sky-600 dark:text-sky-400" dir="ltr">0.00</span>
+                  </div>
+                </div>
+              </div>
+              <p id="calc-speed-rule-note" class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Calc Mode 2: Single Rope Freestyle -->
+          <div id="calc-mode-sr" class="calc-mode-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+              <h3 class="font-bold text-base">ماشین‌حساب نمایشی تک‌طناب (Single Rope Freestyle)</h3>
+
+              <!-- Difficulty Skills Matrix Inputs -->
+              <div>
+                <h4 class="text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-2">۱. تعداد مهارت‌ها در هر سطح (L(x) = 0.1 × 1.5^x)</h4>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-center border-collapse">
+                    <thead>
+                      <tr class="bg-slate-100 dark:bg-slate-800">
+                        <th class="p-2 text-right rounded-r-lg">داور سختی</th>
+                        <th class="p-1.5">L0.5</th><th class="p-1.5">L1</th><th class="p-1.5">L2</th><th class="p-1.5">L3</th><th class="p-1.5">L4</th><th class="p-1.5">L5</th><th class="p-1.5">L6</th><th class="p-1.5">L7</th><th class="p-1.5 rounded-l-lg">L8</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sr-diff-inputs"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Presentation Inputs -->
+              <div>
+                <h4 class="text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-2">۲. امتیاز ارائه (مقیاس ۰ تا ۲۴ — ضریب اثر ۶۰٪)</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div><label class="block text-[11px] mb-1">سرگرمی (۲۵٪)</label><input type="number" id="sr-p-ent" value="18" min="0" max="24" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">فرم/اجرا (۲۵٪)</label><input type="number" id="sr-p-form" value="17" min="0" max="24" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">موسیقی (۲۰٪)</label><input type="number" id="sr-p-mus" value="16" min="0" max="24" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">خلاقیت (۱۵٪)</label><input type="number" id="sr-p-cre" value="15" min="0" max="24" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">تنوع (۱۵٪)</label><input type="number" id="sr-p-var" value="16" min="0" max="24" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                </div>
+              </div>
+
+              <!-- Required Elements & Deductions -->
+              <div>
+                <h4 class="text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-2">۳. عناصر الزامی و کسورات</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div><label class="block text-[11px] mb-1">عناصر الزامی از دست رفته (۲.۵٪)</label><input type="number" id="sr-q-miss" value="0" min="0" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">تعداد میس (۵٪، ۷.۵٪، ۱۰٪)</label><input type="number" id="sr-m-miss" value="1" min="0" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">تعداد بریک (۵٪)</label><input type="number" id="sr-m-break" value="0" min="0" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                  <div><label class="block text-[11px] mb-1">نقض زمان/فضا (۵٪)</label><input type="number" id="sr-m-viol" value="0" min="0" oninput="calculateSRScore()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center" /></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SR Result Box -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div class="space-y-3 text-sm">
+                <h4 class="font-bold text-slate-500">خروجی رسمی تک‌طناب</h4>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span>سختی کل (D):</span><span id="sr-res-d" class="font-bold" dir="ltr">0.00</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span>ضریب ارائه (1 + P):</span><span id="sr-res-p" class="font-bold text-emerald-600" dir="ltr">+0%</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span>ضریب عناصر الزامی (Q):</span><span id="sr-res-q" class="font-bold text-amber-600" dir="ltr">100%</span></div>
+                <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800"><span>ضریب کسورات (M):</span><span id="sr-res-m" class="font-bold text-rose-500" dir="ltr">100%</span></div>
+                <div class="flex justify-between pt-3 text-xl">
+                  <span class="font-black">نتیجه نهایی (R):</span>
+                  <span id="sr-res-r" class="font-black text-sky-600 dark:text-sky-400" dir="ltr">0.00</span>
+                </div>
+              </div>
+              <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-center font-mono" dir="ltr">
+                R = D × (1 + P) × Q × M
+              </div>
+            </div>
+          </div>
+
+          <!-- Calc Mode 3: Double Dutch & DDC -->
+          <div id="calc-mode-dd_ddc" class="calc-mode-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Double Dutch Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-base">ماشین‌حساب نمایشی دابل داچ (Double Dutch)</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold mb-1">میانگین سختی پرنده (D_J)</label><input type="number" step="0.01" id="dd-dj" value="3.38" min="0" max="9.3" oninput="calculateDDScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">میانگین سختی چرخاننده (D_T)</label><input type="number" step="0.01" id="dd-dt" value="4.48" min="0" max="9.3" oninput="calculateDDScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">نمره ارائه (۰ تا ۲۴، ضریب ۴۰٪)</label><input type="number" step="0.1" id="dd-p" value="18" min="0" max="24" oninput="calculateDDScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">تعداد میس</label><input type="number" id="dd-miss" value="0" min="0" oninput="calculateDDScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+              </div>
+              <div class="p-4 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-600 dark:text-slate-300">سختی کل: <strong id="dd-res-d" dir="ltr">0.00</strong></div>
+                  <div class="text-xs text-slate-500 mt-0.5">فرمول: D = (D_J × 1.4) + D_T</div>
+                </div>
+                <div class="text-left">
+                  <div class="text-[11px] text-slate-500">نتیجه نهایی (R)</div>
+                  <div id="dd-res-r" class="text-2xl font-black text-sky-600 dark:text-sky-400" dir="ltr">0.00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DDC Performance Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-base">ماشین‌حساب اجرای DDC (مقیاس ۰ تا ۱۱۵)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label class="block text-xs font-bold mb-1">مجموع ۱۰ داور (۰ تا ۱۰۰)</label><input type="number" id="ddc-base" value="84" min="0" max="100" oninput="calculateDDCScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">بونوس غافلگیری (۰ تا ۱۰)</label><input type="number" id="ddc-surp" value="4" min="0" max="10" oninput="calculateDDCScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">میانه اشتباهات (۷ داور)</label><input type="number" id="ddc-mist" value="0" min="0" max="10" oninput="calculateDDCScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
+                <div class="space-y-1 text-xs">
+                  <div>بونوس بدون خطا: <strong id="ddc-res-bm" class="text-emerald-600">+5</strong></div>
+                  <div>کسر اشتباهات: <strong id="ddc-res-m" class="text-rose-500">0</strong></div>
+                </div>
+                <div class="text-left">
+                  <div class="text-[11px] text-slate-500">امتیاز نهایی DDC</div>
+                  <div id="ddc-res-r" class="text-2xl font-black text-emerald-600 dark:text-emerald-400" dir="ltr">93</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QUIZ -->
+        <div id="training-tab-quiz" class="training-tab-content hidden">
+          <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm" id="quiz-container"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: RULEBOOK REFERENCE ==================== -->
+      <section id="section-reference" class="app-section hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchRefTab('matrices')" data-ref-tab="matrices" class="ref-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">ماتریس‌های سختی</button>
+            <button onclick="switchRefTab('panels')" data-ref-tab="panels" class="ref-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">ترکیب پنل‌های داوری</button>
+            <button onclick="switchRefTab('ethics')" data-ref-tab="ethics" class="ref-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">منشور اخلاقی و پوشش</button>
+            <button onclick="switchRefTab('deductions')" data-ref-tab="deductions" class="ref-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all">خطاها و کسورات</button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="ref-search" oninput="filterReference()" placeholder="جستجو در قوانین..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <div id="ref-content-area" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== SECTION 5: JUDGES & PANEL BUILDER ==================== -->
+      <section id="section-judges" class="app-section hidden space-y-6">
+        <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <button onclick="switchJudgesTab('bank')" data-judges-tab="bank" class="judges-tab-btn flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">بانک اطلاعاتی داوران</button>
+          <button onclick="switchJudgesTab('builder')" data-judges-tab="builder" class="judges-tab-btn flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">سازنده پنل داوری مسابقه</button>
+        </div>
+
+        <!-- Judges Bank -->
+        <div id="judges-tab-bank" class="judges-tab-content space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="judge-search" oninput="renderJudgesTable()" placeholder="جستجوی نام یا شهر..." class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <select id="judge-filter-degree" onchange="renderJudgesTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="all">همه درجات</option>
+                <option value="درجه ۱">درجه ۱ (ملی/بین‌المللی)</option>
+                <option value="درجه ۲">درجه ۲</option>
+                <option value="درجه ۳">درجه ۳</option>
+              </select>
+              <select id="judge-filter-spec" onchange="renderJudgesTable()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="all">همه تخصص‌ها</option>
+                <option value="سرعتی">سرعتی</option>
+                <option value="سختی">سختی</option>
+                <option value="ارائه">ارائه</option>
+                <option value="تکنیکی">تکنیکی</option>
+                <option value="دابل داچ">دابل داچ</option>
+                <option value="DDC">DDC</option>
+              </select>
+            </div>
+            <button onclick="openJudgeModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>افزودن داور جدید</span>
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="p-3.5">نام و نام خانوادگی</th>
+                  <th class="p-3.5">استان / شهر</th>
+                  <th class="p-3.5">درجه داوری</th>
+                  <th class="p-3.5">تخصص اصلی</th>
+                  <th class="p-3.5">شماره تماس</th>
+                  <th class="p-3.5 text-center">عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="judges-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel Builder -->
+        <div id="judges-tab-builder" class="judges-tab-content hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-extrabold text-base">سازنده هوشمند پنل داوری (استاندارد IJRU 5.0.0)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">بررسی خودکار عدم تکرار داور در یک پنل و محدودیت حداکثر ۲ داور هم‌استان/هم‌کشور</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="panel-event-select" onchange="renderPanelBuilder()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                  <option value="sr_freestyle">نمایشی تک‌طناب (۹ داور)</option>
+                  <option value="dd_freestyle">نمایشی دابل داچ (۷ داور)</option>
+                  <option value="wheel_freestyle">نمایشی چرخ (۷ داور)</option>
+                  <option value="show_freestyle">نمایشی شو (۱۳ داور)</option>
+                  <option value="ddc_perf">اجرای DDC (۱۰ داور)</option>
+                  <option value="speed">سرعتی و چندگانه (۳ داور)</option>
+                </select>
+                <button onclick="printPanelSheet()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold hover:opacity-90">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>چاپ لیست پنل</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="panel-warnings" class="space-y-2"></div>
+            <div id="panel-slots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Meeting Modal -->
+  <div id="meeting-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">ثبت جلسه جدید کمیته داوری</h3>
+        <button onclick="closeModal('meeting-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveNewMeeting(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1">عنوان جلسه *</label>
+          <input type="text" id="m-title" required placeholder="مثلاً: جلسه هم‌اندیشی قوانین نسخه ۵.۰.۰" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">تاریخ *</label>
+            <input type="text" id="m-date" required placeholder="۱۴۰۵/۱۰/۰۵" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">ساعت *</label>
+            <input type="text" id="m-time" required placeholder="۱۸:۰۰" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">نوع جلسه</label>
+            <select id="m-type" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="آموزشی">آموزشی</option>
+              <option value="کمیته فنی">کمیته فنی</option>
+              <option value="هماهنگی مسابقات">هماهنگی مسابقات</option>
+              <option value="کمیته استیناف">کمیته استیناف</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">مکان یا لینک آنلاین</label>
+            <input type="text" id="m-location" placeholder="سالن جلسات فدراسیون / گوگل میت" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">دستور جلسه</label>
+          <textarea id="m-agenda" rows="3" placeholder="موارد قابل بررسی در جلسه..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('meeting-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">انصراف</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">ذخیره جلسه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Judge Modal -->
+  <div id="judge-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="judge-modal-title" class="font-extrabold text-base">افزودن داور جدید</h3>
+        <button onclick="closeModal('judge-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveJudge(event)" class="space-y-3.5 text-sm">
+        <input type="hidden" id="j-id" />
+        <div>
+          <label class="block text-xs font-bold mb-1">نام و نام خانوادگی *</label>
+          <input type="text" id="j-name" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">استان / شهر *</label>
+            <input type="text" id="j-city" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">شماره تماس</label>
+            <input type="text" id="j-phone" dir="ltr" placeholder="0912..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">درجه داوری</label>
+            <select id="j-degree" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="درجه ۱">درجه ۱</option>
+              <option value="درجه ۲">درجه ۲</option>
+              <option value="درجه ۳">درجه ۳</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">تخصص اصلی</label>
+            <select id="j-spec" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="سرعتی">سرعتی</option>
+              <option value="سختی">سختی</option>
+              <option value="ارائه">ارائه</option>
+              <option value="تکنیکی">تکنیکی</option>
+              <option value="دابل داچ">دابل داچ</option>
+              <option value="DDC">DDC</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('judge-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">انصراف</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">ذخیره اطلاعات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden Official Print Container -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- DEFAULT SAMPLE DATA ----------
+    const DEFAULT_JUDGES = [
+      { id: 'j1', name: 'دکتر آرش محمدی', city: 'تهران', degree: 'درجه ۱', spec: 'سرعتی', phone: '09123456701' },
+      { id: 'j2', name: 'سارا کریمی', city: 'اصفهان', degree: 'درجه ۱', spec: 'سختی', phone: '09133456702' },
+      { id: 'j3', name: 'مهدی رضایی', city: 'شیراز', degree: 'درجه ۱', spec: 'ارائه', phone: '09173456703' },
+      { id: 'j4', name: 'نیلوفر احمدی', city: 'مشهد', degree: 'درجه ۲', spec: 'تکنیکی', phone: '09153456704' },
+      { id: 'j5', name: 'پویا حسینی', city: 'تبریز', degree: 'درجه ۱', spec: 'دابل داچ', phone: '09143456705' },
+      { id: 'j6', name: 'زهرا موسوی', city: 'تهران', degree: 'درجه ۲', spec: 'DDC', phone: '09123456706' },
+      { id: 'j7', name: 'امیرحسین کاظمی', city: 'کرج', degree: 'درجه ۲', spec: 'سرعتی', phone: '09123456707' },
+      { id: 'j8', name: 'فاطمه نوری', city: 'اصفهان', degree: 'درجه ۳', spec: 'سختی', phone: '09133456708' },
+      { id: 'j9', name: 'رضا جعفری', city: 'رشت', degree: 'درجه ۲', spec: 'ارائه', phone: '09113456709' },
+      { id: 'j10', name: 'مریم صادقی', city: 'یزد', degree: 'درجه ۱', spec: 'تکنیکی', phone: '09133456710' },
+      { id: 'j11', name: 'کیانوش باقری', city: 'اهواز', degree: 'درجه ۲', spec: 'دابل داچ', phone: '09163456711' },
+      { id: 'j12', name: 'الهام شریفی', city: 'کرمان', degree: 'درجه ۳', spec: 'سرعتی', phone: '09133456712' }
+    ];
+
+    const DEFAULT_MEETINGS = [
+      {
+        id: 'm1',
+        title: 'کارگاه بازآموزی تغییرات قوانین IJRU نسخه ۵.۰.۰',
+        date: '۱۴۰۵/۰۹/۲۸',
+        time: '۱۷:۳۰',
+        type: 'آموزشی',
+        location: 'سالن کنفرانس فدراسیون + لینک گوگل میت',
+        agenda: 'بررسی حذف عناصر الزامی در دابل داچ، معرفی سطوح داور هوش مصنوعی (AI Judge) و تمرین فرمول‌های جدید نمایشی شو.',
+        attendance: ['j1', 'j2', 'j3', 'j5', 'j6', 'j10'],
+        resolutions: [
+          { id: 'r1', text: 'انتشار ترجمه رسمی سه کتابچه قوانین نسخه ۵.۰.۰ برای کلیه استان‌ها', owner: 'دکتر آرش محمدی', status: 'انجام شده' },
+          { id: 'r2', text: 'برگزاری آزمون آنلاین بازآموزی برای داوران درجه ۱ و ۲ تا پایان دی‌ماه', owner: 'سارا کریمی', status: 'در حال انجام' }
+        ]
+      },
+      {
+        id: 'm2',
+        title: 'جلسه هماهنگی چیدمان پنل‌های قهرمانی کشور',
+        date: '۱۴۰۵/۱۰/۰۴',
+        time: '۱۰:۰۰',
+        type: 'هماهنگی مسابقات',
+        location: 'محل کمیته داوری',
+        agenda: 'تعیین سرداوران ایستگاه‌های سرعت، بررسی تجهیزات دوربین بازبینی ویدیویی و تقسیم‌بندی پنل‌های نمایشی تک‌طناب و دابل داچ.',
+        attendance: ['j1', 'j4', 'j7', 'j10'],
+        resolutions: [
+          { id: 'r3', text: 'تأمین ۱۲ عدد کلیکر استاندارد و تست ترک‌های زمان‌بندی ۵۷۸.۳ هرتز', owner: 'امیرحسین کاظمی', status: 'در انتظار' }
+        ]
+      }
+    ];
+
+    const DEFAULT_QUIZ_HISTORY = [83, 92];
+    const DEFAULT_CLICKER_HISTORY = [
+      { event: 'SRSS', count: 88, faults: 0, rate: '2.93', date: '۱۴۰۵/۰۹/۲۲' },
+      { event: 'DDSS', count: 174, faults: 1, rate: '2.90', date: '۱۴۰۵/۰۹/۲۴' }
+    ];
+
+    // ---------- STATE MANAGEMENT ----------
+    let state = {
+      judges: JSON.parse(localStorage.getItem('ijru_judges')) || DEFAULT_JUDGES,
+      meetings: JSON.parse(localStorage.getItem('ijru_meetings')) || DEFAULT_MEETINGS,
+      clickerHistory: JSON.parse(localStorage.getItem('ijru_clicker_hist')) || DEFAULT_CLICKER_HISTORY,
+      quizHistory: JSON.parse(localStorage.getItem('ijru_quiz_hist')) || DEFAULT_QUIZ_HISTORY,
+      selectedMeetingId: null,
+      activeSection: 'dashboard',
+      activeTrainingTab: 'clicker',
+      activeCalcMode: 'speed',
+      activeRefTab: 'matrices',
+      activeJudgesTab: 'bank',
+      panelAssignments: {}
+    };
+
+    function saveState() {
+      localStorage.setItem('ijru_judges', JSON.stringify(state.judges));
+      localStorage.setItem('ijru_meetings', JSON.stringify(state.meetings));
+      localStorage.setItem('ijru_clicker_hist', JSON.stringify(state.clickerHistory));
+      localStorage.setItem('ijru_quiz_hist', JSON.stringify(state.quizHistory));
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('ijru_judges');
+      localStorage.removeItem('ijru_meetings');
+      localStorage.removeItem('ijru_clicker_hist');
+      localStorage.removeItem('ijru_quiz_hist');
+      state.judges = JSON.parse(JSON.stringify(DEFAULT_JUDGES));
+      state.meetings = JSON.parse(JSON.stringify(DEFAULT_MEETINGS));
+      state.clickerHistory = JSON.parse(JSON.stringify(DEFAULT_CLICKER_HISTORY));
+      state.quizHistory = JSON.parse(JSON.stringify(DEFAULT_QUIZ_HISTORY));
+      saveState();
+      refreshAll();
+      showToast('داده‌های نمونه با موفقیت بازنشانی شدند.', 'success');
+    }
+
+    // ---------- UI HELPERS ----------
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-sky-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('ijru_theme', isDark ? 'dark' : 'light');
+      renderJudgesChart();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // ---------- NAVIGATION ----------
+    const SECTION_META = {
+      dashboard: { title: 'داشبورد کمیته داوری', sub: 'نمای کلی وضعیت داوران، جلسات و آموزش‌های کمیته' },
+      meetings: { title: 'مدیریت جلسات و صورتجلسات', sub: 'ثبت جلسات، حضور و غیاب، پیگیری مصوبات و چاپ صورتجلسه رسمی' },
+      training: { title: 'آموزش و شبیه‌سازهای داوری', sub: 'کلیکر استاندارد IJRU، ماشین‌حساب رسمی نسخه ۵.۰.۰ و آزمون بازآموزی' },
+      reference: { title: 'مرجع سریع قوانین IJRU 5.0.0', sub: 'ماتریس‌های سختی، ترکیب پنل‌ها، منشور اخلاقی و جدول کسورات' },
+      judges: { title: 'بانک داوران و چیدمان پنل', sub: 'مدیریت لیست داوران و سازنده هوشمند پنل داوری مسابقات' }
+    };
+
+    function switchSection(sec, subTab = null) {
+      state.activeSection = sec;
+      document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${sec}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === sec;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+          active ? 'bg-sky-600 text-white shadow-md shadow-sky-600/20 font-bold' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      });
+
+      document.getElementById('page-title').textContent = SECTION_META[sec].title;
+      document.getElementById('page-subtitle').textContent = SECTION_META[sec].sub;
+      toggleMobileSidebar(false);
+
+      if (sec === 'dashboard') renderDashboard();
+      if (sec === 'meetings') renderMeetings();
+      if (sec === 'training') switchTrainingTab(subTab || state.activeTrainingTab);
+      if (sec === 'reference') switchRefTab(state.activeRefTab);
+      if (sec === 'judges') switchJudgesTab(state.activeJudgesTab);
+      lucide.createIcons();
+    }
+
+    // ---------- 1. DASHBOARD ----------
+    let chartInstance = null;
+    function renderDashboard() {
+      document.getElementById('kpi-judges').textContent = state.judges.length;
+      document.getElementById('kpi-meetings').textContent = state.meetings.length;
+      const pendingRes = state.meetings.flatMap(m => m.resolutions).filter(r => r.status !== 'انجام شده').length;
+      document.getElementById('kpi-resolutions-pending').textContent = `${pendingRes} مصوبه در جریان`;
+
+      const avgQuiz = state.quizHistory.length
+        ? Math.round(state.quizHistory.reduce((a, b) => a + b, 0) / state.quizHistory.length)
+        : 0;
+      document.getElementById('kpi-quiz-avg').textContent = `${avgQuiz}%`;
+      document.getElementById('kpi-clicker-count').textContent = state.clickerHistory.length;
+
+      // Meetings list
+      const mList = document.getElementById('dashboard-meetings-list');
+      mList.innerHTML = state.meetings.slice(0, 3).map(m => `
+        <div onclick="state.selectedMeetingId='${m.id}'; switchSection('meetings')" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-sky-50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-3 transition-colors">
+          <div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white">${m.title}</div>
+            <div class="text-xs text-slate-500 mt-1">${m.date} — ساعت ${m.time} | ${m.location}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 shrink-0">${m.type}</span>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">جلسه‌ای ثبت نشده است.</p>';
+
+      // Latest resolutions
+      const rList = document.getElementById('dashboard-resolutions-list');
+      const allRes = state.meetings.flatMap(m => m.resolutions.map(r => ({ ...r, meetingTitle: m.title })));
+      const statusColors = {
+        'انجام شده': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+        'در حال انجام': 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+        'در انتظار': 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      };
+      rList.innerHTML = allRes.slice(0, 4).map(r => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-800 dark:text-slate-200">${r.text}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">مسئول: ${r.owner}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${statusColors[r.status] || ''}">${r.status}</span>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">مصوبه‌ای ثبت نشده است.</p>';
+
+      renderJudgesChart();
+    }
+
+    function renderJudgesChart() {
+      const ctx = document.getElementById('judgesChart');
+      if (!ctx) return;
+      const specs = ['سرعتی', 'سختی', 'ارائه', 'تکنیکی', 'دابل داچ', 'DDC'];
+      const counts = specs.map(sp => state.judges.filter(j => j.spec === sp).length);
+      const isDark = document.documentElement.classList.contains('dark');
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: specs,
+          datasets: [{
+            data: counts,
+            backgroundColor: ['#0284c7', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'],
+            borderWidth: 2,
+            borderColor: isDark ? '#0f172a' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: isDark ? '#cbd5e1' : '#334155',
+                font: { family: 'Vazirmatn', size: 12 },
+                padding: 14
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- 2. MEETINGS & MINUTES ----------
+    function openMeetingModal() {
+      document.getElementById('m-title').value = '';
+      document.getElementById('m-date').value = '۱۴۰۵/۱۰/۱۰';
+      document.getElementById('m-time').value = '۱۸:۰۰';
+      document.getElementById('m-location').value = '';
+      document.getElementById('m-agenda').value = '';
+      openModal('meeting-modal');
+    }
+
+    function saveNewMeeting(e) {
+      e.preventDefault();
+      const newM = {
+        id: 'm_' + Date.now(),
+        title: document.getElementById('m-title').value.trim(),
+        date: document.getElementById('m-date').value.trim(),
+        time: document.getElementById('m-time').value.trim(),
+        type: document.getElementById('m-type').value,
+        location: document.getElementById('m-location').value.trim() || 'نامشخص',
+        agenda: document.getElementById('m-agenda').value.trim(),
+        attendance: [],
+        resolutions: []
+      };
+      state.meetings.unshift(newM);
+      state.selectedMeetingId = newM.id;
+      saveState();
+      closeModal('meeting-modal');
+      renderMeetings();
+      showToast('جلسه جدید با موفقیت ثبت شد.', 'success');
+    }
+
+    function renderMeetings() {
+      const filter = document.getElementById('meeting-filter-type').value;
+      const filtered = filter === 'all' ? state.meetings : state.meetings.filter(m => m.type === filter);
+      const container = document.getElementById('meetings-list-container');
+
+      if (!state.selectedMeetingId && filtered.length) state.selectedMeetingId = filtered[0].id;
+
+      container.innerHTML = filtered.map(m => {
+        const active = m.id === state.selectedMeetingId;
+        return `
+          <div onclick="selectMeeting('${m.id}')" class="cursor-pointer p-4 rounded-2xl border transition-all ${
+            active
+              ? 'bg-sky-50 dark:bg-sky-950/50 border-sky-500 shadow-sm'
+              : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-sky-300'
+          }">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">${m.title}</h4>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">${m.type}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-2 flex items-center gap-3">
+              <span>${m.date}</span>
+              <span>ساعت ${m.time}</span>
+              <span>حاضرین: ${m.attendance.length} نفر</span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="p-6 text-center text-xs text-slate-400 bg-white dark:bg-slate-900 rounded-2xl">جلسه‌ای یافت نشد.</div>';
+
+      renderMeetingDetail();
+      lucide.createIcons();
+    }
+
+    function selectMeeting(id) {
+      state.selectedMeetingId = id;
+      renderMeetings();
+    }
+
+    function renderMeetingDetail() {
+      const box = document.getElementById('meeting-detail-container');
+      const m = state.meetings.find(x => x.id === state.selectedMeetingId);
+      if (!m) {
+        box.innerHTML = '<div class="text-center py-12 text-slate-400 text-sm">یک جلسه را انتخاب کنید.</div>';
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300">${m.type}</span>
+              <h3 class="text-lg font-extrabold mt-2 text-slate-900 dark:text-white">${m.title}</h3>
+              <p class="text-xs text-slate-500 mt-1">${m.date} — ساعت ${m.time} | مکان: ${m.location}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="printMeetingMinutes('${m.id}')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold hover:opacity-90">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>چاپ صورتجلسه</span>
+              </button>
+              <button onclick="deleteMeeting('${m.id}')" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100" title="حذف جلسه">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-500 mb-1.5">دستور جلسه</h4>
+            <p class="text-sm bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl leading-relaxed">${m.agenda || 'دستور جلسه‌ای ثبت نشده است.'}</p>
+          </div>
+
+          <!-- Attendance -->
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-500 mb-2">حضور و غیاب داوران (${m.attendance.length} از ${state.judges.length})</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1">
+              ${state.judges.map(j => {
+                const checked = m.attendance.includes(j.id);
+                return `
+                  <label class="flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${
+                    checked ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 font-bold' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700'
+                  }">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleAttendance('${m.id}', '${j.id}')" class="rounded text-emerald-600" />
+                    <span class="truncate">${j.name}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Resolutions -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-extrabold text-slate-500">مصوبات جلسه (${m.resolutions.length})</h4>
+            <div class="space-y-2">
+              ${m.resolutions.map(r => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex-1 min-w-[200px]">
+                    <p class="text-xs font-bold">${r.text}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">مسئول اجرا: ${r.owner}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateResolutionStatus('${m.id}', '${r.id}', this.value)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      <option value="در انتظار" ${r.status === 'در انتظار' ? 'selected' : ''}>در انتظار</option>
+                      <option value="در حال انجام" ${r.status === 'در حال انجام' ? 'selected' : ''}>در حال انجام</option>
+                      <option value="انجام شده" ${r.status === 'انجام شده' ? 'selected' : ''}>انجام شده</option>
+                    </select>
+                    <button onclick="deleteResolution('${m.id}', '${r.id}')" class="text-rose-500 hover:text-rose-700 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400">هنوز مصوبه‌ای ثبت نشده است.</p>'}
+            </div>
+
+            <!-- Add Resolution Form -->
+            <form onsubmit="addResolution(event, '${m.id}')" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2">
+              <input type="text" id="res-text" required placeholder="متن مصوبه جدید..." class="sm:col-span-6 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input type="text" id="res-owner" required placeholder="مسئول اجرا..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">ثبت</button>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function toggleAttendance(mId, jId) {
+      const m = state.meetings.find(x => x.id === mId);
+      if (!m) return;
+      if (m.attendance.includes(jId)) m.attendance = m.attendance.filter(id => id !== jId);
+      else m.attendance.push(jId);
+      saveState();
+      renderMeetings();
+    }
+
+    function addResolution(e, mId) {
+      e.preventDefault();
+      const m = state.meetings.find(x => x.id === mId);
+      if (!m) return;
+      m.resolutions.push({
+        id: 'r_' + Date.now(),
+        text: document.getElementById('res-text').value.trim(),
+        owner: document.getElementById('res-owner').value.trim(),
+        status: 'در انتظار'
+      });
+      saveState();
+      renderMeetingDetail();
+      showToast('مصوبه جدید اضافه شد.', 'success');
+    }
+
+    function updateResolutionStatus(mId, rId, status) {
+      const m = state.meetings.find(x => x.id === mId);
+      const r = m?.resolutions.find(x => x.id === rId);
+      if (r) { r.status = status; saveState(); showToast('وضعیت مصوبه به‌روزرسانی شد.', 'info'); }
+    }
+
+    function deleteResolution(mId, rId) {
+      const m = state.meetings.find(x => x.id === mId);
+      if (m) { m.resolutions = m.resolutions.filter(x => x.id !== rId); saveState(); renderMeetingDetail(); }
+    }
+
+    function deleteMeeting(mId) {
+      state.meetings = state.meetings.filter(x => x.id !== mId);
+      state.selectedMeetingId = state.meetings[0]?.id || null;
+      saveState();
+      renderMeetings();
+      showToast('جلسه حذف شد.', 'info');
+    }
+
+    function printMeetingMinutes(mId) {
+      const m = state.meetings.find(x => x.id === mId);
+      if (!m) return;
+      const attendees = state.judges.filter(j => m.attendance.includes(j.id));
+      const area = document.getElementById('print-area');
+      area.innerHTML = `
+        <div style="font-family: Vazirmatn, Tahoma; direction: rtl; color: #000; padding: 16px;">
+          <div style="border-bottom: 3px solid #0f2942; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h1 style="font-size: 20px; font-weight: 800; margin: 0;">صورتجلسه رسمی کمیته داوری طناب‌زنی</h1>
+              <p style="font-size: 12px; color: #475569; margin: 4px 0 0 0;">بر پایه استانداردهای اتحادیه بین‌المللی طناب‌زنی (IJRU 5.0.0)</p>
+            </div>
+            <div style="text-align: left; font-size: 12px;">
+              <div><strong>تاریخ:</strong> ${m.date}</div>
+              <div><strong>ساعت:</strong> ${m.time}</div>
+              <div><strong>نوع جلسه:</strong> ${m.type}</div>
+            </div>
+          </div>
+          <p style="font-size: 14px; margin-bottom: 8px;"><strong>عنوان جلسه:</strong> ${m.title}</p>
+          <p style="font-size: 13px; margin-bottom: 12px;"><strong>مکان:</strong> ${m.location}</p>
+          <p style="font-size: 13px; margin-bottom: 18px;"><strong>دستور جلسه:</strong> ${m.agenda || '—'}</p>
+
+          <h3 style="font-size: 14px; font-weight: 800; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 8px;">مصوبات جلسه</h3>
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px;">
+            <thead>
+              <tr style="background: #f1f5f9;">
+                <th style="border: 1px solid #94a3b8; padding: 6px; text-align: right;">ردیف</th>
+                <th style="border: 1px solid #94a3b8; padding: 6px; text-align: right;">شرح مصوبه</th>
+                <th style="border: 1px solid #94a3b8; padding: 6px; text-align: right;">مسئول اجرا</th>
+                <th style="border: 1px solid #94a3b8; padding: 6px; text-align: right;">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m.resolutions.map((r, i) => `
+                <tr>
+                  <td style="border: 1px solid #94a3b8; padding: 6px;">${i + 1}</td>
+                  <td style="border: 1px solid #94a3b8; padding: 6px;">${r.text}</td>
+                  <td style="border: 1px solid #94a3b8; padding: 6px;">${r.owner}</td>
+                  <td style="border: 1px solid #94a3b8; padding: 6px;">${r.status}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="4" style="border: 1px solid #94a3b8; padding: 8px; text-align: center;">مصوبه‌ای ثبت نشده است</td></tr>'}
+            </tbody>
+          </table>
+
+          <h3 style="font-size: 14px; font-weight: 800; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 8px;">لیست حاضرین و امضا (${attendees.length} نفر)</h3>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 12px;">
+            ${attendees.map(a => `<div style="border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px;"><strong>${a.name}</strong><br/><span style="color:#64748b">${a.degree} — ${a.spec}</span><div style="margin-top: 18px; border-top: 1px dashed #cbd5e1; padding-top: 4px; font-size: 10px; color: #94a3b8;">امضا</div></div>`).join('')}
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ---------- 3. TRAINING & SIMULATORS ----------
+    function switchTrainingTab(tab) {
+      state.activeTrainingTab = tab;
+      document.querySelectorAll('.training-tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`training-tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.training-tab-btn').forEach(btn => {
+        const active = btn.dataset.trainingTab === tab;
+        btn.className = `training-tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+          active ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      if (tab === 'clicker') renderClickerHistory();
+      if (tab === 'calculator') switchCalcMode(state.activeCalcMode);
+      if (tab === 'quiz') renderQuiz();
+      lucide.createIcons();
+    }
+
+    // --- 3.1 SPEED CLICKER (Web Audio API IJRU Standards) ---
+    let audioCtx = null;
+    function playTone(freq, duration = 0.35, type = 'square') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const CLICKER_CONFIGS = {
+      SRSS: { total: 30, switches: [] },
+      SRSE: { total: 180, switches: [] },
+      DDSS: { total: 60, switches: [] },
+      SRSR: { total: 120, switches: [30, 60, 90] },
+      DDCS: { total: 30, switches: [], isDDC: true }
+    };
+
+    let clickerState = { running: false, count: 0, faults: 0, startTime: 0, timerId: null, lastCallout: -1 };
+
+    function resetClicker() {
+      clearInterval(clickerState.timerId);
+      const ev = document.getElementById('clicker-event').value;
+      const cfg = CLICKER_CONFIGS[ev];
+      clickerState = { running: false, count: 0, faults: 0, startTime: 0, timerId: null, lastCallout: -1 };
+      document.getElementById('clicker-count').textContent = '0';
+      document.getElementById('clicker-faults').textContent = '0';
+      document.getElementById('clicker-rate').textContent = '0.0 /s';
+      document.getElementById('clicker-callout').textContent = 'آماده شروع';
+      document.getElementById('clicker-time').textContent = formatTime(cfg.total);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function startClicker() {
+      if (clickerState.running) return;
+      resetClicker();
+      const ev = document.getElementById('clicker-event').value;
+      const cfg = CLICKER_CONFIGS[ev];
+      document.getElementById('clicker-callout').textContent = 'آماده... Set...';
+
+      setTimeout(() => {
+        playTone(578.3, 0.35, 'square'); // Official IJRU start-BEEP
+        clickerState.running = true;
+        clickerState.startTime = performance.now();
+        document.getElementById('clicker-callout').textContent = 'شروع! (GO)';
+
+        clickerState.timerId = setInterval(() => {
+          const elapsed = (performance.now() - clickerState.startTime) / 1000;
+          const remaining = Math.max(0, cfg.total - elapsed);
+          document.getElementById('clicker-time').textContent = formatTime(remaining);
+          if (elapsed > 0.2) {
+            document.getElementById('clicker-rate').textContent = `${(clickerState.count / elapsed).toFixed(2)} /s`;
+          }
+
+          const secInt = Math.floor(elapsed);
+          const remInt = Math.ceil(remaining);
+
+          // Relay Switch BEEP (493.9 Hz)
+          if (cfg.switches.includes(secInt) && clickerState.lastCallout !== secInt) {
+            clickerState.lastCallout = secInt;
+            playTone(493.9, 0.35, 'square');
+            document.getElementById('clicker-callout').textContent = `تعویض! (${secInt}s)`;
+          } else if (cfg.isDDC && [10, 5, 4, 3, 2, 1].includes(remInt) && clickerState.lastCallout !== remInt) {
+            clickerState.lastCallout = remInt;
+            playTone(578.3, 0.12, 'sine');
+            document.getElementById('clicker-callout').textContent = `شمارش معکوس: ${remInt}`;
+          } else if (!cfg.isDDC && cfg.total <= 60 && secInt > 0 && secInt % 10 === 0 && secInt < cfg.total && clickerState.lastCallout !== secInt) {
+            clickerState.lastCallout = secInt;
+            playTone(578.3, 0.12, 'sine');
+            document.getElementById('clicker-callout').textContent = `${secInt} ثانیه`;
+          } else if (cfg.total > 60 && secInt > 0 && secInt % 15 === 0 && secInt < cfg.total && !cfg.switches.includes(secInt) && clickerState.lastCallout !== secInt) {
+            clickerState.lastCallout = secInt;
+            playTone(578.3, 0.12, 'sine');
+            document.getElementById('clicker-callout').textContent = `${secInt} ثانیه`;
+          }
+
+          if (remaining <= 0) {
+            clearInterval(clickerState.timerId);
+            clickerState.running = false;
+            playTone(578.3, 0.35, 'square'); // Official stop-BEEP
+            document.getElementById('clicker-callout').textContent = 'پایان وقت!';
+            state.clickerHistory.unshift({
+              event: ev,
+              count: clickerState.count,
+              faults: clickerState.faults,
+              rate: (clickerState.count / cfg.total).toFixed(2),
+              date: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+            });
+            if (state.clickerHistory.length > 20) state.clickerHistory.pop();
+            saveState();
+            renderClickerHistory();
+            showToast(`تمرین ${ev} با ${clickerState.count} پرش ثبت شد.`, 'success');
+          }
+        }, 50);
+      }, 600);
+    }
+
+    function registerClick() {
+      if (!clickerState.running) return;
+      clickerState.count++;
+      document.getElementById('clicker-count').textContent = clickerState.count;
+    }
+
+    function adjustClick(delta) {
+      clickerState.count = Math.max(0, clickerState.count + delta);
+      document.getElementById('clicker-count').textContent = clickerState.count;
+    }
+
+    function addClickerFault() {
+      clickerState.faults++;
+      document.getElementById('clicker-faults').textContent = clickerState.faults;
+    }
+
+    function renderClickerHistory() {
+      const list = document.getElementById('clicker-history-list');
+      list.innerHTML = state.clickerHistory.map(h => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-[11px] font-bold">${h.event}</span>
+            <span class="text-xs text-slate-500 mr-2">${h.date}</span>
+          </div>
+          <div class="text-left">
+            <span class="font-black text-base text-slate-900 dark:text-white">${h.count}</span>
+            <span class="text-[11px] text-slate-500 mr-1">(${h.rate}/s)</span>
+            ${h.faults ? `<span class="text-[11px] text-rose-500 mr-1">خطا: ${h.faults}</span>` : ''}
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-6">هنوز تمرینی ثبت نشده است.</p>';
+    }
+
+    function clearClickerHistory() {
+      state.clickerHistory = [];
+      saveState();
+      renderClickerHistory();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.activeSection === 'training' && state.activeTrainingTab === 'clicker' && clickerState.running) {
+        e.preventDefault();
+        registerClick();
+      }
+    });
+
+    // --- 3.2 OFFICIAL CALCULATOR ---
+    function switchCalcMode(mode) {
+      state.activeCalcMode = mode;
+      document.querySelectorAll('.calc-mode-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`calc-mode-${mode}`).classList.remove('hidden');
+      document.querySelectorAll('.calc-mode-btn').forEach(b => {
+        const active = b.dataset.calcMode === mode;
+        b.className = `calc-mode-btn px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          active ? 'bg-slate-900 dark:bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+      });
+      if (mode === 'speed') calculateSpeedScore();
+      if (mode === 'sr') calculateSRScore();
+      if (mode === 'dd_ddc') { calculateDDScore(); calculateDDCScore(); }
+    }
+
+    let speedJudgeValues = [84, 86, 90];
+    function renderSpeedJudgeInputs() {
+      const box = document.getElementById('speed-judges-inputs');
+      box.innerHTML = speedJudgeValues.map((v, i) => `
+        <div>
+          <label class="block text-[11px] text-slate-500 mb-1">داور ${i + 1}</label>
+          <input type="number" value="${v}" oninput="speedJudgeValues[${i}]=Number(this.value)||0; calculateSpeedScore()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center" />
+        </div>
+      `).join('');
+      calculateSpeedScore();
+    }
+    function addSpeedJudgeInput() { speedJudgeValues.push(85); renderSpeedJudgeInputs(); }
+    function removeSpeedJudgeInput() { if (speedJudgeValues.length > 2) { speedJudgeValues.pop(); renderSpeedJudgeInputs(); } }
+
+    function ijruAverage(arr) {
+      const s = [...arr].sort((a, b) => a - b);
+      if (s.length === 2) return { avg: (s[0] + s[1]) / 2, note: 'قانون ۲ داور: میانگین هر دو امتیاز محاسبه شد.' };
+      if (s.length === 3) {
+        const d1 = s[1] - s[0], d2 = s[2] - s[1];
+        if (d1 < d2) return { avg: (s[0] + s[1]) / 2, note: `قانون ۳ داور: دو امتیاز نزدیک‌تر (${s[0]} و ${s[1]}) میانگین گرفته شدند.` };
+        if (d2 < d1) return { avg: (s[1] + s[2]) / 2, note: `قانون ۳ داور: دو امتیاز نزدیک‌تر (${s[1]} و ${s[2]}) میانگین گرفته شدند.` };
+        return { avg: (s[1] + s[2]) / 2, note: `قانون ۳ داور (فاصله برابر): به نفع ورزشکار دو امتیاز بالاتر (${s[1]} و ${s[2]}) میانگین گرفته شدند.` };
+      }
+      const mid = s.slice(1, -1);
+      return { avg: mid.reduce((a, b) => a + b, 0) / mid.length, note: `قانون ۴+ داور: کمترین (${s[0]}) و بیشترین (${s[s.length - 1]}) حذف و از مابقی میانگین گرفته شد.` };
+    }
+
+    function calculateSpeedScore() {
+      const sorted = [...speedJudgeValues].sort((a, b) => a - b);
+      let isValid = false;
+      for (let i = 0; i < sorted.length - 1; i++) {
+        if (sorted[i + 1] - sorted[i] <= 3) isValid = true;
+      }
+      const valBox = document.getElementById('calc-speed-validity');
+      if (isValid) {
+        valBox.className = 'p-3 rounded-xl text-xs font-bold mb-4 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+        valBox.textContent = 'امتیاز معتبر است (حداقل دو داور در محدوده اختلاف ۳ پرش قرار دارند).';
+      } else {
+        valBox.className = 'p-3 rounded-xl text-xs font-bold mb-4 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+        valBox.textContent = 'امتیاز نامعتبر! هیچ دو داوری در محدوده اختلاف ۳ پرش نیستند (نیاز به بازبینی ویدیویی یا اجرای مجدد).';
+      }
+
+      const { avg, note } = ijruAverage(speedJudgeValues);
+      const isDDC = document.getElementById('calc-speed-type').value === 'ddc';
+      const faults = Number(document.getElementById('calc-speed-faults').value) || 0;
+      const ded = faults * (isDDC ? 5 : 10);
+      const finalScore = Math.max(0, Math.round((avg - ded) * 100) / 100);
+
+      document.getElementById('calc-speed-avg').textContent = (Math.round(avg * 100) / 100).toFixed(2);
+      document.getElementById('calc-speed-ded').textContent = `-${ded}`;
+      document.getElementById('calc-speed-final').textContent = finalScore.toFixed(2);
+      document.getElementById('calc-speed-rule-note').textContent = note;
+    }
+
+    // Single Rope Freestyle Calculator
+    const SR_LEVELS = [0.5, 1, 2, 3, 4, 5, 6, 7, 8];
+    const SR_POINTS = { 0.5: 0.12, 1: 0.15, 2: 0.23, 3: 0.34, 4: 0.51, 5: 0.76, 6: 1.14, 7: 1.71, 8: 2.56 };
+    const SR_JUDGES = [
+      { key: 'dp', label: 'قدرت و ژیمناستیک (DP)', defaults: [0, 1, 2, 3, 2, 1, 0, 0, 0] },
+      { key: 'dm', label: 'چندگانه‌ها (DM)', defaults: [0, 2, 3, 4, 2, 1, 0, 0, 0] },
+      { key: 'dr', label: 'مهارت با طناب (DR)', defaults: [1, 3, 4, 3, 2, 0, 0, 0, 0] }
+    ];
+
+    function initSRInputs() {
+      const tbody = document.getElementById('sr-diff-inputs');
+      tbody.innerHTML = SR_JUDGES.map(j => `
+        <tr class="border-b border-slate-100 dark:border-slate-800">
+          <td class="p-2 text-right font-bold text-slate-700 dark:text-slate-300">${j.label}</td>
+          ${SR_LEVELS.map((lv, idx) => `
+            <td class="p-1">
+              <input type="number" min="0" value="${j.defaults[idx]}" data-sr-j="${j.key}" data-sr-lv="${lv}" oninput="calculateSRScore()" class="w-11 p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-xs" />
+            </td>
+          `).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function calculateSRScore() {
+      const totals = { dp: 0, dm: 0, dr: 0 };
+      document.querySelectorAll('[data-sr-j]').forEach(inp => {
+        const j = inp.dataset.srJ;
+        const lv = Number(inp.dataset.srLv);
+        const cnt = Number(inp.value) || 0;
+        totals[j] += cnt * SR_POINTS[lv];
+      });
+      const D = Math.round(((totals.dp + totals.dm + totals.dr) / 3) * 100) / 100;
+
+      const pRaw = (Number(document.getElementById('sr-p-ent').value) || 0) * 0.25
+                 + (Number(document.getElementById('sr-p-form').value) || 0) * 0.25
+                 + (Number(document.getElementById('sr-p-mus').value) || 0) * 0.20
+                 + (Number(document.getElementById('sr-p-cre').value) || 0) * 0.15
+                 + (Number(document.getElementById('sr-p-var').value) || 0) * 0.15;
+      const P = Math.round((pRaw * 0.05) * 100) / 100; // 2*0.60 / 24 = 0.05
+
+      const qMiss = Number(document.getElementById('sr-q-miss').value) || 0;
+      const Q = Math.max(0, Math.round((1 - qMiss * 0.025) * 100) / 100);
+
+      const misses = Number(document.getElementById('sr-m-miss').value) || 0;
+      let mVal = 0;
+      if (misses >= 1) mVal += 0.05;
+      if (misses >= 2) mVal += 0.075;
+      if (misses >= 3) mVal += (misses - 2) * 0.10;
+      const bVal = (Number(document.getElementById('sr-m-break').value) || 0) * 0.05;
+      const vVal = (Number(document.getElementById('sr-m-viol').value) || 0) * 0.05;
+      const M = Math.max(0, Math.round((1 - (mVal + bVal + vVal)) * 100) / 100);
+
+      const R = Math.max(0, Math.round((D * (1 + P) * Q * M) * 100) / 100);
+
+      document.getElementById('sr-res-d').textContent = D.toFixed(2);
+      document.getElementById('sr-res-p').textContent = `+${Math.round(P * 100)}%`;
+      document.getElementById('sr-res-q').textContent = `${Math.round(Q * 100)}%`;
+      document.getElementById('sr-res-m').textContent = `${Math.round(M * 100)}%`;
+      document.getElementById('sr-res-r').textContent = R.toFixed(2);
+    }
+
+    function calculateDDScore() {
+      const dj = Number(document.getElementById('dd-dj').value) || 0;
+      const dt = Number(document.getElementById('dd-dt').value) || 0;
+      const pRaw = Number(document.getElementById('dd-p').value) || 0;
+      const misses = Number(document.getElementById('dd-miss').value) || 0;
+
+      const D = Math.round(((dj * 1.4) + dt) * 100) / 100;
+      const P = Math.round((pRaw * (0.8 / 24)) * 100) / 100;
+      let mVal = 0;
+      if (misses >= 1) mVal += 0.05;
+      if (misses >= 2) mVal += 0.075;
+      if (misses >= 3) mVal += (misses - 2) * 0.10;
+      const M = Math.max(0, Math.round((1 - mVal) * 100) / 100);
+      const R = Math.max(0, Math.round((D * (1 + P) * M) * 100) / 100);
+
+      document.getElementById('dd-res-d').textContent = D.toFixed(2);
+      document.getElementById('dd-res-r').textContent = R.toFixed(2);
+    }
+
+    function calculateDDCScore() {
+      const base = Number(document.getElementById('ddc-base').value) || 0;
+      const surp = Number(document.getElementById('ddc-surp').value) || 0;
+      const mist = Number(document.getElementById('ddc-mist').value) || 0;
+      const dedTable = [0, 1, 2, 4, 6, 9, 12, 15];
+      const M = mist >= 7 ? 15 : dedTable[mist];
+      const Bm = mist === 0 ? 5 : 0;
+      const R = Math.max(0, Math.min(115, base + surp + Bm - M));
+
+      document.getElementById('ddc-res-bm').textContent = Bm ? '+5' : '0';
+      document.getElementById('ddc-res-m').textContent = M ? `-${M}` : '0';
+      document.getElementById('ddc-res-r').textContent = R;
+    }
+
+    // --- 3.3 QUIZ ---
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'در رویدادهای سرعتی با پنل صرفاً انسانی، شرط معتبر بودن امتیاز چیست؟',
+        opts: ['همه داوران حداکثر ۲ پرش اختلاف داشته باشند', 'دو داور نزدیک‌تر حداکثر ۳ پرش با هم اختلاف داشته باشند', 'اختلاف کمترین و بیشترین امتیاز کمتر از ۵ باشد', 'میانگین امتیازها عدد صحیح باشد'],
+        ans: 1,
+        exp: 'مطابق راهنمای داوری IJRU 5.0.0، در پنل‌های انسانی دو داوری که نزدیک‌ترین امتیاز را دارند باید در محدوده اختلاف ۳ پرش از هم باشند.'
+      },
+      {
+        q: 'اگر در یک پنل ۳ داوره سرعتی، امتیازها ۱۱۲، ۱۱۵ و ۱۱۸ باشد، امتیاز میانگین قانونی چقدر است؟',
+        opts: ['۱۱۵', '۱۱۳.۵', '۱۱۶.۵', 'نامعتبر است'],
+        ans: 2,
+        exp: 'وقتی فاصله امتیازها برابر است (هر دو ۳ کلیک)، قانون به نفع ورزشکار عمل کرده و میانگین دو امتیاز بالاتر (۱۱۵ و ۱۱۸ = ۱۱۶.۵) محاسبه می‌شود.'
+      },
+      {
+        q: 'میزان کسر امتیاز برای هر شروع خطا (False Start) در رویدادهای استاندارد IJRU و در سرعت DDC به ترتیب چقدر است؟',
+        opts: ['۱۰ کلیک و ۵ کلیک', '۵ کلیک و ۱۰ کلیک', '۱۰ کلیک و ۱۰ کلیک', '۳ کلیک و ۵ کلیک'],
+        ans: 0,
+        exp: 'در تمام رویدادهای استاندارد کسر هر شروع/تعویض خطا ۱۰ کلیک و در سرعت DDC برابر با ۵ کلیک است.'
+      },
+      {
+        q: 'حداقل تعداد داوران مورد نیاز در پنل نمایشی تک‌طناب (Single Rope Freestyle) چند نفر است؟',
+        opts: ['۷ نفر', '۹ نفر (2 DP, 2 DM, 2 DR, 2 P, 1 T)', '۱۰ نفر', '۵ نفر'],
+        ans: 1,
+        exp: 'پنل نمایشی تک‌طناب شامل حداقل ۲ داور قدرت/ژیمناستیک، ۲ چندگانه، ۲ مهارت با طناب، ۲ ارائه و ۱ داور فنی (مجموعاً ۹ نفر) است.'
+      },
+      {
+        q: 'در نسخه ۵.۰.۰ قوانین IJRU، وضعیت عناصر الزامی (Required Elements) در نمایشی دابل داچ چگونه است؟',
+        opts: ['۶ مهارت پرنده و ۶ مهارت چرخاننده الزامی است', 'هیچ عنصر الزامی برای دابل داچ وجود ندارد', 'فقط ۴ تعامل الزامی است', '۲۰ مهارت پرنده الزامی است'],
+        ans: 1,
+        exp: 'در نسخه ۵.۰.۰، عناصر الزامی در نمایشی دابل داچ به‌طور کامل حذف شده است (هرچند ۲۰ مهارت منحصربه‌فرد چرخاننده برای میانگین کامل لازم است).'
+      },
+      {
+        q: 'میزان کسر درصد برای میس اول، دوم و سوم در نمایشی تک‌طناب به ترتیب چقدر است؟',
+        opts: ['۵٪، ۵٪، ۵٪', '۵٪، ۷.۵٪، ۱۰٪', '۲.۵٪، ۵٪، ۷.۵٪', '۱۰٪، ۱۰٪، ۱۰٪'],
+        ans: 1,
+        exp: 'میس اول ۵٪، میس دوم ۷.۵٪ و میس سوم به بعد هر کدام ۱۰٪ از ضریب کسورات (M) کسر می‌کنند.'
+      },
+      {
+        q: 'فرکانس استاندارد بوق شروع/پایان (start-BEEP) و بوق تعویض (switch-BEEP) در IJRU چقدر است؟',
+        opts: ['۴۴۰ هرتز و ۵۰۰ هرتز', '۵۷۸.۳ هرتز و ۴۹۳.۹ هرتز', '۶۰۰ هرتز و ۴۰۰ هرتز', '۱۰۰۰ هرتز و ۵۰۰ هرتز'],
+        ans: 1,
+        exp: 'مطابق راهنمای فنی، start-BEEP موج مربعی ۵۷۸.۳ هرتز (D5) و switch-BEEP موج مربعی ۴۹۳.۹ هرتز (B4) به مدت ۰.۳۵۰ ثانیه است.'
+      },
+      {
+        q: 'اگر طناب ورزشکار در حین اجرا به‌طور غیرعمدی پاره شود و پس از ترک ایستگاه اعلام کند، چه تصمیمی گرفته می‌شود؟',
+        opts: ['فرصت اجرای مجدد داده می‌شود', 'پس از ترک ایستگاه دیگر نمی‌تواند ادعای طناب پاره کند', 'امتیاز او دوبرابر می‌شود', 'فقط در فینال قابل قبول است'],
+        ans: 1,
+        exp: 'مطابق راهنمای مسابقات، پس از اینکه ورزشکار ایستگاه را ترک کرد، دیگر نمی‌تواند ادعای پاره شدن طناب کند.'
+      },
+      {
+        q: 'سن ورزشکاران برای تعیین رده سنی در مسابقات IJRU بر اساس کدام تاریخ محاسبه می‌شود؟',
+        opts: ['روز شروع مسابقه', 'اول ژانویه سال مسابقه', '۳۱ دسامبر سال برگزاری مسابقه', 'تاریخ ثبت‌نام'],
+        ans: 2,
+        exp: 'سن ورزشکاران بر اساس سن آن‌ها در تاریخ ۳۱ دسامبر سال برگزاری مسابقه تعیین و با مدارک رسمی تطبیق داده می‌شود.'
+      },
+      {
+        q: 'اگر شخصی از داخل باکس مربی (Coach Box) کاملاً خارج شود یا وارد زمین مسابقه شود، چه خطایی ثبت می‌شود؟',
+        opts: ['خطای زمان', 'نقض فضا (Space Violation)', 'وقفه (Break)', 'هیچ خطایی ثبت نمی‌شود'],
+        ans: 1,
+        exp: 'ورود فرد حاضر در باکس مربی به مرز مسابقه یا خروج کامل او از باکس مربی، نقض فضا محسوب می‌شود.'
+      },
+      {
+        q: 'در مسابقات بین‌المللی، حداکثر چند داور از یک کشور می‌توانند در یک پنل داوری حضور داشته باشند؟',
+        opts: ['حداکثر ۲ داور (و تنها ۱ داور در هر نوع داوری)', 'حداکثر ۴ داور', 'محدودیتی وجود ندارد', 'فقط ۱ داور در کل پنل'],
+        ans: 0,
+        exp: 'در مسابقات بین‌المللی هرگز نباید بیش از ۲ داور از یک کشور در یک پنل باشند و در هر نوع داوری (مثلاً ارائه) تنها ۱ داور از یک کشور مجاز است.'
+      },
+      {
+        q: 'در محاسبه امتیاز اجرای DDC، اگر میانه اشتباهات ۷ داور برابر ۰ باشد، بونوس بدون اشتباه چقدر است؟',
+        opts: ['۲ امتیاز', '۵ امتیاز', '۱۰ امتیاز', '۱۵ امتیاز'],
+        ans: 1,
+        exp: 'اگر میانه اشتباهات در DDC برابر صفر باشد، تیم ۵ امتیاز تشویقی بدون اشتباه (No Mistake Bonus) دریافت می‌کند.'
+      }
+    ];
+
+    let quizState = { idx: 0, score: 0, answered: false, finished: false };
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (quizState.finished) {
+        const pct = Math.round((quizState.score / QUIZ_QUESTIONS.length) * 100);
+        const passed = pct >= 75;
+        box.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center ${passed ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}">
+              <i data-lucide="${passed ? 'award' : 'refresh-cw'}" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-2xl font-black">${passed ? 'تبریک! شما در آزمون قبول شدید' : 'نیاز به مرور بیشتر قوانین'}</h3>
+            <p class="text-sm text-slate-500">نمره شما: <strong class="text-slate-900 dark:text-white text-lg">${quizState.score} از ${QUIZ_QUESTIONS.length} (${pct}%)</strong></p>
+            <div class="max-w-md mx-auto p-4 rounded-2xl border-2 border-dashed ${passed ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30' : 'border-slate-300'}">
+              <div class="text-xs font-bold text-slate-600 dark:text-slate-300">گواهی تمرینی کمیته داوری طناب‌زنی</div>
+              <div class="text-[11px] text-slate-500 mt-1">آزمون بازآموزی قوانین IJRU نسخه ۵.۰.۰ — وضعیت: ${passed ? 'قبول (بالای ۷۵٪)' : 'مردود'}</div>
+            </div>
+            <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">شروع مجدد آزمون</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[quizState.idx];
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-bold text-sky-600 dark:text-sky-400">سوال ${quizState.idx + 1} از ${QUIZ_QUESTIONS.length}</span>
+            <span>پاسخ‌های صحیح تا این لحظه: ${quizState.score}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-sky-500 transition-all" style="width: ${((quizState.idx + 1) / QUIZ_QUESTIONS.length) * 100}%"></div>
+          </div>
+          <h3 class="text-base font-extrabold leading-relaxed">${q.q}</h3>
+          <div class="space-y-2.5" id="quiz-options">
+            ${q.opts.map((opt, i) => `
+              <button onclick="answerQuiz(${i})" ${quizState.answered ? 'disabled' : ''} id="q-opt-${i}" class="w-full text-right p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-400 bg-slate-50 dark:bg-slate-800/60 text-sm font-medium transition-all">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-feedback" class="hidden p-4 rounded-xl text-xs leading-relaxed"></div>
+          <div class="flex justify-end">
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              ${quizState.idx === QUIZ_QUESTIONS.length - 1 ? 'مشاهده کارنامه نهایی' : 'سوال بعدی'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(choice) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      const q = QUIZ_QUESTIONS[quizState.idx];
+      const correct = choice === q.ans;
+      if (correct) quizState.score++;
+
+      document.querySelectorAll('#quiz-options button').forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.ans) btn.className = 'w-full text-right p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-sm font-bold';
+        else if (i === choice && !correct) btn.className = 'w-full text-right p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 text-sm font-bold';
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `p-4 rounded-xl text-xs leading-relaxed ${correct ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800'}`;
+      fb.innerHTML = `<strong>${correct ? 'پاسخ صحیح!' : 'پاسخ نادرست!'}</strong> ${q.exp}`;
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (quizState.idx < QUIZ_QUESTIONS.length - 1) {
+        quizState.idx++;
+        quizState.answered = false;
+        renderQuiz();
+      } else {
+        quizState.finished = true;
+        const pct = Math.round((quizState.score / QUIZ_QUESTIONS.length) * 100);
+        state.quizHistory.push(pct);
+        saveState();
+        renderQuiz();
+      }
+    }
+
+    function restartQuiz() {
+      quizState = { idx: 0, score: 0, answered: false, finished: false };
+      renderQuiz();
+    }
+
+    // ---------- 4. RULEBOOK REFERENCE ----------
+    const REF_DATA = {
+      matrices: [
+        { title: 'ماتریس سختی تک‌طناب — قدرت و ژیمناستیک (سطوح ۱ تا ۸)', rows: [
+          ['سطح ۱', 'چرخ‌وفلک، رانداوف، غلت جلو/عقب، ورود ساده قورباغه/شنا بدون کشیدن طناب'],
+          ['سطح ۲', 'برگشت دست جلو، کیپ، خروج تک‌پرش از قورباغه/شنا/خرچنگ/اسپلیت'],
+          ['سطح ۳', 'آریل، بارانی، برگشت دست عقب، پشتک ۳/۴، قورباغه/شنا تک‌دست'],
+          ['سطح ۴', 'پشتک جلو/عقب، ورود دابل‌آندر به شنا، شنا به شنا، خروج دابل‌آندر از قورباغه'],
+          ['سطح ۵', 'پشتک با پیچ (نیم/کامل)، ورود دابل‌آندر AS به شنا، اسپلیت به خروج باز عقب'],
+          ['سطح ۶', 'پشتک با ۱.۵ یا ۲ پیچ، کیپ ویپ، پشتک با تریپل‌آندر، ورود تریپل‌آندر دوپا به قورباغه'],
+          ['سطح ۷', 'پشتک عقب با TJ، کوادروپل AS فرود در شنا، سانی‌دی تک‌دست'],
+          ['سطح ۸', 'دابل بک، تریپل فول، مانی‌میکر (قورباغه به قورباغه)، سانی‌دی به ضربدر یا شنا']
+        ]},
+        { title: 'ماتریس سختی تک‌طناب — چندگانه‌ها و مهارت با طناب', rows: [
+          ['سطح ۰.۵ (طناب)', 'کار پای آهسته، ضربدر ساده، پیچش ساده بازو، چرخش ۱۸۰ و ۳۶۰ درجه'],
+          ['سطح ۱', 'دابل‌آندر | محدودیت یک‌دست (Toad, EB, Crougar)، رهاسازی ساده، کار پای سریع'],
+          ['سطح ۲', 'تریپل‌آندر، دابل‌آندر یک‌دست محدود | محدودیت دوگانه (AS, CL, TS)، میک ریلیز'],
+          ['سطح ۳', 'کوادروپل‌آندر، TJ، دابل‌آندر AS | فرنچ تریک جلو، گرفتن میک در یک‌محدودیت'],
+          ['سطح ۴', 'کوینتوپل‌آندر، کوادروپل با یک محدودیت | فرنچ تریک عقب، دابل‌آندر تعویض ضربدر'],
+          ['سطح ۵ تا ۸', 'سکستوپل، هامینگ‌برد، سپتوپل با محدودیت دوگانه، فرنچ تریک تریپل‌آندر به محدودیت اضافی']
+        ]},
+        { title: 'دابل داچ، چرخ و نمایشی شو', rows: [
+          ['دابل داچ (پرنده و چرخاننده)', 'سطوح ۱ تا ۵ (با امکان + معادل ۰.۵+ و - معادل ۰.۲۵-)؛ ۲۰ مهارت منحصربه‌فرد چرخاننده برای میانگین کامل'],
+          ['چرخ (Wheel)', 'مشابه تک‌طناب اما به تفکیک ورزشکار A و B؛ در رهاسازی هر دو ورزشکار امتیاز می‌گیرند'],
+          ['نمایشی شو (Show)', 'توالی‌های ~۱۰ ثانیه‌ای (سطوح ۰ تا ۵)؛ تبدیل میانگین تک‌طناب/چرخ به سطح شو؛ طناب بلند بر پایه پیچیدگی و وابستگی']
+        ]}
+      ],
+      panels: [
+        { title: 'ترکیب رسمی پنل‌های داوری (IJRU 5.0.0)', rows: [
+          ['نمایشی تک‌طناب (SR)', 'حداقل ۹ داور انسانی: 2 DP، 2 DM، 2 DR، 2 P، 1 T'],
+          ['نمایشی دابل داچ (DD)', 'حداقل ۷ داور انسانی: 2 Dj (پرنده)، 2 DT (چرخاننده)، 2 P، 1 T'],
+          ['نمایشی چرخ (Wheel)', 'حداقل ۷ داور انسانی: 2 DA (ورزشکار A)، 2 DB (ورزشکار B)، 2 P، 1 T'],
+          ['نمایشی شو (Show)', 'حداقل ۱۳ داور انسانی: 5 D (سختی)، 5 P (ارائه)، 3 T (فنی)'],
+          ['اجرای DDC', '۱۰ داور انسانی: 2 J (پرنده)، 2 T (چرخاننده)، 3 E (بیان)، 3 S (صحنه‌آرایی)'],
+          ['سرعتی و چندگانه', 'پنل انسانی: 1 H (سرداور) + 2 S (داور سرعت) | بازبینی ویدیویی منحصراً انسانی است'],
+          ['داور هوش مصنوعی (AI)', 'سطح ۱: کمک به اعتبارسنجی به جای بازبینی | سطح ۲: جایگزین داور سرعت (حفظ ۱ سرداور + ۱ سرعت انسانی) | سطح ۳: جایگزین کل پنل ایستگاه']
+        ]}
+      ],
+      ethics: [
+        { title: 'منشور اخلاقی، وظایف و پوشش رسمی داوران', rows: [
+          ['پوشش رسمی', 'پیراهن رسمی داوری (یا پیراهن مشکی ساده بدون لوگو)، شلوار/شلوارک/دامن مشکی، کفش ورزشی (دمپایی و صندل ممنوع)'],
+          ['بی‌طرفی کامل', 'عدم استفاده از هرگونه نشان تیمی، ممنوعیت مربیگری یا تشویق ورزشکاران، عدم بحث در حین داوری'],
+          ['ممنوعیت موبایل', 'استفاده از تلفن همراه شخصی و فیلم‌برداری از میز داوری کاملاً ممنوع است'],
+          ['حداقل سن داوری', 'حداقل ۱۵ سال در تاریخ تخصیص داوری (در قهرمانی جهان قابل تغییر نیست)'],
+          ['حضور در جلسات', 'وقت‌شناسی، شرکت در تمام جلسات پیش از مسابقه و تداوم آموزش آنلاین در پورتال IJRU']
+        ]}
+      ],
+      deductions: [
+        { title: 'جدول خلاصه خطاها، کسورات و اجرای مجدد', rows: [
+          ['میس (Miss) در نمایشی', 'میس اول ۵٪، میس دوم ۷.۵٪، میس سوم به بعد ۱۰٪ (در شو هر میس ۲٪)؛ شمارش بر اساس هر طناب نه ورزشکار'],
+          ['وقفه (Break)', 'استفاده بیش از ۱-۲ بار از پرش ساده/تاب کناری برای استراحت: هر وقفه ۵٪ کسر (در دابل داچ کسر وقفه ندارد)'],
+          ['نقض فضا (Space)', 'لمس خارج از خط مرزی یا خروج/ورود غیرمجاز از باکس مربی ۱×۱ متر: ۵٪ کسر در نمایشی و توقف شمارش در سرعت'],
+          ['نقض زمان (Time)', 'شروع زودهنگام یا پایان دیرهنگام (هر کدام ۵٪)؛ در دابل داچ و شو، کوتاه‌تر بودن روتین تا ۱۲ نقض زمان جریمه دارد'],
+          ['پاره شدن طناب', 'تأیید اکثریت داوران قبل از ترک ایستگاه ← ۱ فرصت اجرای مجدد با حداقل ۱۰ دقیقه استراحت (در تیمی کل تیم حداکثر ۲ تلاش)']
+        ]}
+      ]
+    };
+
+    function switchRefTab(tab) {
+      state.activeRefTab = tab;
+      document.querySelectorAll('.ref-tab-btn').forEach(b => {
+        const active = b.dataset.refTab === tab;
+        b.className = `ref-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          active ? 'bg-sky-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }`;
+      });
+      filterReference();
+    }
+
+    function filterReference() {
+      const q = (document.getElementById('ref-search')?.value || '').trim().toLowerCase();
+      const blocks = REF_DATA[state.activeRefTab] || [];
+      const area = document.getElementById('ref-content-area');
+      area.innerHTML = blocks.map(b => {
+        const rows = b.rows.filter(r => !q || r[0].toLowerCase().includes(q) || r[1].toLowerCase().includes(q));
+        if (!rows.length) return '';
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="font-extrabold text-sm text-sky-700 dark:text-sky-400 mb-3">${b.title}</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right border-collapse">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${rows.map(r => `
+                    <tr>
+                      <td class="py-2.5 pl-4 font-bold text-slate-800 dark:text-slate-200 w-1/4 align-top">${r[0]}</td>
+                      <td class="py-2.5 text-slate-600 dark:text-slate-300 leading-relaxed">${r[1]}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="p-8 text-center text-sm text-slate-400 bg-white dark:bg-slate-900 rounded-2xl">موردی مطابق جستجوی شما یافت نشد.</div>';
+    }
+
+    // ---------- 5. JUDGES & PANEL BUILDER ----------
+    function switchJudgesTab(tab) {
+      state.activeJudgesTab = tab;
+      document.querySelectorAll('.judges-tab-content').forEach(c => c.classList.add('hidden'));
+      document.getElementById(`judges-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.judges-tab-btn').forEach(b => {
+        const active = b.dataset.judgesTab === tab;
+        b.className = `judges-tab-btn flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+          active ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      if (tab === 'bank') renderJudgesTable();
+      if (tab === 'builder') renderPanelBuilder();
+    }
+
+    function renderJudgesTable() {
+      const q = (document.getElementById('judge-search')?.value || '').trim().toLowerCase();
+      const deg = document.getElementById('judge-filter-degree')?.value || 'all';
+      const spec = document.getElementById('judge-filter-spec')?.value || 'all';
+
+      const filtered = state.judges.filter(j =>
+        (!q || j.name.toLowerCase().includes(q) || j.city.toLowerCase().includes(q)) &&
+        (deg === 'all' || j.degree === deg) &&
+        (spec === 'all' || j.spec === spec)
+      );
+
+      document.getElementById('judges-table-body').innerHTML = filtered.map(j => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="p-3.5 font-bold">${j.name}</td>
+          <td class="p-3.5 text-slate-500">${j.city}</td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${j.degree}</span></td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">${j.spec}</span></td>
+          <td class="p-3.5 text-slate-500 font-mono text-xs" dir="ltr">${j.phone || '—'}</td>
+          <td class="p-3.5 text-center">
+            <button onclick="openJudgeModal('${j.id}')" class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50" title="ویرایش"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button onclick="deleteJudge('${j.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-8 text-center text-slate-400">داوری یافت نشد.</td></tr>';
+      lucide.createIcons();
+    }
+
+    function openJudgeModal(id = null) {
+      const j = id ? state.judges.find(x => x.id === id) : null;
+      document.getElementById('judge-modal-title').textContent = j ? 'ویرایش اطلاعات داور' : 'افزودن داور جدید';
+      document.getElementById('j-id').value = j ? j.id : '';
+      document.getElementById('j-name').value = j ? j.name : '';
+      document.getElementById('j-city').value = j ? j.city : '';
+      document.getElementById('j-phone').value = j ? j.phone : '';
+      document.getElementById('j-degree').value = j ? j.degree : 'درجه ۲';
+      document.getElementById('j-spec').value = j ? j.spec : 'سرعتی';
+      openModal('judge-modal');
+    }
+
+    function saveJudge(e) {
+      e.preventDefault();
+      const id = document.getElementById('j-id').value;
+      const payload = {
+        id: id || 'j_' + Date.now(),
+        name: document.getElementById('j-name').value.trim(),
+        city: document.getElementById('j-city').value.trim(),
+        phone: document.getElementById('j-phone').value.trim(),
+        degree: document.getElementById('j-degree').value,
+        spec: document.getElementById('j-spec').value
+      };
+      if (id) {
+        const idx = state.judges.findIndex(x => x.id === id);
+        if (idx > -1) state.judges[idx] = payload;
+      } else {
+        state.judges.push(payload);
+      }
+      saveState();
+      closeModal('judge-modal');
+      renderJudgesTable();
+      showToast('اطلاعات داور ذخیره شد.', 'success');
+    }
+
+    function deleteJudge(id) {
+      state.judges = state.judges.filter(x => x.id !== id);
+      saveState();
+      renderJudgesTable();
+      showToast('داور از فهرست حذف شد.', 'info');
+    }
+
+    // Panel Builder
+    const PANEL_TEMPLATES = {
+      sr_freestyle: ['DP1 — قدرت و ژیمناستیک ۱', 'DP2 — قدرت و ژیمناستیک ۲', 'DM1 — چندگانه‌ها ۱', 'DM2 — چندگانه‌ها ۲', 'DR1 — مهارت با طناب ۱', 'DR2 — مهارت با طناب ۲', 'P1 — ارائه ۱', 'P2 — ارائه ۲', 'T — داور فنی'],
+      dd_freestyle: ['Dj1 — سختی پرنده ۱', 'Dj2 — سختی پرنده ۲', 'DT1 — سختی چرخاننده ۱', 'DT2 — سختی چرخاننده ۲', 'P1 — ارائه ۱', 'P2 — ارائه ۲', 'T — داور فنی'],
+      wheel_freestyle: ['DA1 — ورزشکار A (۱)', 'DA2 — ورزشکار A (۲)', 'DB1 — ورزشکار B (۱)', 'DB2 — ورزشکار B (۲)', 'P1 — ارائه ۱', 'P2 — ارائه ۲', 'T — داور فنی'],
+      show_freestyle: ['D1 — سختی ۱', 'D2 — سختی ۲', 'D3 — سختی ۳', 'D4 — سختی ۴', 'D5 — سختی ۵', 'P1 — ارائه ۱', 'P2 — ارائه ۲', 'P3 — ارائه ۳', 'P4 — ارائه ۴', 'P5 — ارائه ۵', 'T1 — فنی ۱', 'T2 — فنی ۲', 'T3 — فنی ۳'],
+      ddc_perf: ['J1 — پرنده ۱', 'J2 — پرنده ۲', 'T1 — چرخاننده ۱', 'T2 — چرخاننده ۲', 'E1 — بیان ۱', 'E2 — بیان ۲', 'E3 — بیان ۳', 'S1 — صحنه‌آرایی ۱', 'S2 — صحنه‌آرایی ۲', 'S3 — صحنه‌آرایی ۳'],
+      speed: ['H — سرداور ایستگاه', 'S1 — داور سرعت ۱', 'S2 — داور سرعت ۲']
+    };
+
+    function renderPanelBuilder() {
+      const ev = document.getElementById('panel-event-select').value;
+      const slots = PANEL_TEMPLATES[ev];
+      if (!state.panelAssignments[ev]) state.panelAssignments[ev] = {};
+
+      const grid = document.getElementById('panel-slots-grid');
+      grid.innerHTML = slots.map((slot, idx) => {
+        const selectedId = state.panelAssignments[ev][idx] || '';
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label class="block text-xs font-extrabold text-sky-700 dark:text-sky-400">${slot}</label>
+            <select onchange="assignJudgeToSlot('${ev}', ${idx}, this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="">— انتخاب داور —</option>
+              ${state.judges.map(j => `<option value="${j.id}" ${selectedId === j.id ? 'selected' : ''}>${j.name} (${j.city} - ${j.spec})</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      validatePanel(ev);
+    }
+
+    function assignJudgeToSlot(ev, idx, jId) {
+      state.panelAssignments[ev][idx] = jId;
+      validatePanel(ev);
+    }
+
+    function validatePanel(ev) {
+      const assignedIds = Object.values(state.panelAssignments[ev] || {}).filter(Boolean);
+      const warnings = [];
+
+      // Check duplicates
+      const seen = new Set();
+      const dups = new Set();
+      assignedIds.forEach(id => { if (seen.has(id)) dups.add(id); seen.add(id); });
+      if (dups.size > 0) {
+        warnings.push('هشدار قانونی: یک داور بیش از یک بار در این پنل انتخاب شده است!');
+      }
+
+      // Check >2 from same city
+      const cityCount = {};
+      assignedIds.forEach(id => {
+        const j = state.judges.find(x => x.id === id);
+        if (j) cityCount[j.city] = (cityCount[j.city] || 0) + 1;
+      });
+      Object.entries(cityCount).forEach(([city, cnt]) => {
+        if (cnt > 2) warnings.push(`توصیه IJRU: بیش از ۲ داور از استان/شهر «${city}» (${cnt} نفر) در یک پنل قرار گرفته‌اند.`);
+      });
+
+      const wBox = document.getElementById('panel-warnings');
+      wBox.innerHTML = warnings.map(w => `
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+          <span>${w}</span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function printPanelSheet() {
+      const evSelect = document.getElementById('panel-event-select');
+      const ev = evSelect.value;
+      const evTitle = evSelect.options[evSelect.selectedIndex].text;
+      const slots = PANEL_TEMPLATES[ev];
+      const assigned = state.panelAssignments[ev] || {};
+
+      document.getElementById('print-area').innerHTML = `
+        <div style="font-family: Vazirmatn, Tahoma; direction: rtl; color: #000; padding: 16px;">
+          <div style="border-bottom: 3px solid #0f2942; padding-bottom: 10px; margin-bottom: 16px;">
+            <h1 style="font-size: 18px; font-weight: 800; margin: 0;">برگه رسمی چیدمان پنل داوری — کمیته داوری طناب‌زنی</h1>
+            <p style="font-size: 13px; margin: 4px 0 0 0;">رشته مسابقه: <strong>${evTitle}</strong> | استاندارد IJRU نسخه ۵.۰.۰</p>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+              <tr style="background: #f1f5f9;">
+                <th style="border: 1px solid #94a3b8; padding: 8px; text-align: right;">جایگاه داوری</th>
+                <th style="border: 1px solid #94a3b8; padding: 8px; text-align: right;">نام داور</th>
+                <th style="border: 1px solid #94a3b8; padding: 8px; text-align: right;">استان / شهر</th>
+                <th style="border: 1px solid #94a3b8; padding: 8px; text-align: right;">درجه</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${slots.map((s, i) => {
+                const j = state.judges.find(x => x.id === assigned[i]);
+                return `
+                  <tr>
+                    <td style="border: 1px solid #94a3b8; padding: 8px; font-weight: 700;">${s}</td>
+                    <td style="border: 1px solid #94a3b8; padding: 8px;">${j ? j.name : '— تعیین نشده —'}</td>
+                    <td style="border: 1px solid #94a3b8; padding: 8px;">${j ? j.city : '—'}</td>
+                    <td style="border: 1px solid #94a3b8; padding: 8px;">${j ? j.degree : '—'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ---------- INITIALIZATION ----------
+    function refreshAll() {
+      initSRInputs();
+      renderSpeedJudgeInputs();
+      switchSection(state.activeSection);
+    }
+
+    window.onload = function () {
+      if (localStorage.getItem('ijru_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      refreshAll();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
